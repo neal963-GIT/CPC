@@ -1,0 +1,17 @@
+{
+  "short_name": "中油班表",
+  "name": "中油班表助手手機網頁版 App",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=192&h=192&fit=crop",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": "./my-cpc-shift-app_index.html",
+  "scope": "./",
+  "background_color": "#fdf6f0",
+  "theme_color": "#fdf6f0",
+  "display": "standalone",
+  "orientation": "portrait"
+}
