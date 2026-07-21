@@ -179,6 +179,8 @@
             text-align: center;
             font-weight: bold;
         }
+        .shift-list { display:flex; flex-direction: column; gap:4px; width:100%; align-items:center; }
+        .shift-mini { width:92%; font-size:0.65rem; padding:2px 6px; border-radius:8px; }
         .shift-morning { background-color: #e2f0cb; color: #4b6b1d; }
         .shift-evening { background-color: #ffebd1; color: #b56c1d; }
         .shift-night { background-color: #d1ecf1; color: #0c5460; }
@@ -193,6 +195,23 @@
             bottom: 3px;
             box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.18);
         }
+        .pay-mark, .allow-mark {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            min-width: 22px;
+            height: 22px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:6px;
+            font-weight:700;
+            color:#fff;
+            font-size:0.8rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+        .pay-mark { background: linear-gradient(180deg,#1e90ff,#005ad6); }
+        .allow-mark { background: linear-gradient(180deg,#ffb84d,#ff8c1a); margin-right:34px; }
         .details-title {
             font-size: 1.05rem;
             font-weight: bold;
@@ -476,6 +495,7 @@
                 const month = date.getMonth() + 1;
                 const day = date.getDate();
 
+                // 固定國曆節日
                 if (month === 1 && day === 1) list.push("元旦");
                 if (month === 2 && day === 28) list.push("二二八");
                 if (month === 4 && day === 4) list.push("兒童節");
@@ -488,7 +508,15 @@
                 const solarTerm = this.getSolarTerm(date);
                 if (solarTerm === "清明") list.push("清明節");
 
+                // 農曆節日 - 取得農曆月/日
                 const lunar = this.getLunarParts(date);
+
+                // 小年 / 小年夜 (地區不同，包含常見日期 12/23 與 12/29)
+                if (lunar.month === 12 && (lunar.day === 23 || lunar.day === 29)) {
+                    list.push("小年夜");
+                }
+
+                // 除夕判斷：農曆12月29或30，且隔日為正月初一
                 if (lunar.month === 12 && lunar.day >= 29) {
                     const tomorrow = new Date(date);
                     tomorrow.setDate(date.getDate() + 1);
@@ -559,31 +587,81 @@
                 };
             },
             getLunarDateInfo: function(date) {
+                // Try to use the Intl API with Chinese calendar if available
                 try {
-                    const formatter = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
-                        year: 'numeric',
-                        month: 'numeric',
-                        day: 'numeric'
-                    });
-                    const formatted = formatter.format(date);
-                    const match = formatted.match(/(\d+)年(\d+)月(\d+)日/);
-                    if (match) {
-                        return { month: parseInt(match[2], 10), day: parseInt(match[3], 10) };
+                    const fmt = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { month: 'numeric', day: 'numeric' });
+                    if (fmt.formatToParts) {
+                        const parts = fmt.formatToParts(date);
+                        let m = null, d = null;
+                        parts.forEach(p => {
+                            if (p.type === 'month') m = parseInt(p.value, 10);
+                            if (p.type === 'day') d = parseInt(p.value, 10);
+                        });
+                        if (m && d) return { month: m, day: d };
                     }
-                } catch (error) {
-                    console.warn('Chinese calendar format not supported in this browser:', error);
+
+                    // fallback to parsing formatted string like '民國...'
+                    const formatted = fmt.format(date);
+                    const mm = formatted.match(/(\d+)\s*月\s*(\d+)\s*日/);
+                    if (mm) return { month: parseInt(mm[1], 10), day: parseInt(mm[2], 10) };
+                } catch (e) {
+                    console.warn('Intl chinese calendar not available:', e);
                 }
-                const month = date.getMonth() + 1;
-                const day = date.getDate();
-                return { month, day };
+
+                // Final fallback: try to parse Chinese numerals from a longer formatted string
+                try {
+                    const fmtLong = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { month: 'long', day: 'numeric' });
+                    const s = fmtLong.format(date);
+                    const mMatch = s.match(/(正|一|二|三|四|五|六|七|八|九|十|十一|十二|腊|臘)月/);
+                    const dMatch = s.match(/(初[一二三四五六七八九十]|[一二三四五六七八九十]+日|二十|廿[一二三四五六七八九]|三十)/);
+                    const cnMonthMap = { '正':1,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12,'腊':12,'臘':12 };
+                    if (mMatch && dMatch) {
+                        const mon = cnMonthMap[mMatch[1]] || 0;
+                        const day = this.chineseDayToNumber(dMatch[1]);
+                        if (mon && day) return { month: mon, day: day };
+                    }
+                } catch (e) {
+                    // ignore
+                }
+
+                // As a last resort, return the Gregorian month/day (best-effort, but inaccurate)
+                return { month: date.getMonth() + 1, day: date.getDate() };
             },
             getLunarDateString: function(date) {
                 const lunar = this.getLunarParts(date);
-                return `${this.getLunarDayString(lunar.day)}`;
+                return `${this.numberToChineseMonth(lunar.month)}${this.getLunarDayString(lunar.day)}`;
             },
             getLunarDayOnly: function(date) {
                 const lunar = this.getLunarParts(date);
                 return this.getLunarDayString(lunar.day);
+            },
+            chineseDayToNumber: function(text) {
+                // handle '初一','初二', '十','十一','廿三', '二十', '三十'
+                if (!text) return 0;
+                if (text.startsWith('初')) {
+                    const map = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10 };
+                    return map[text.replace('初','')] || 0;
+                }
+                if (text === '十' || text === '初十') return 10;
+                if (text === '二十' || text === '廿') return 20;
+                if (text === '三十') return 30;
+                // '廿三' etc
+                if (text.startsWith('廿')) {
+                    const map = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9 };
+                    return 20 + (map[text.replace('廿','')] || 0);
+                }
+                // general numeric Chinese like '二十一'
+                const cnMap = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10 };
+                let n = 0;
+                if (text.includes('十')) {
+                    const parts = text.split('十');
+                    const tens = parts[0] === '' ? 1 : (cnMap[parts[0]] || 0);
+                    const units = parts[1] ? (cnMap[parts[1]] || 0) : 0;
+                    n = tens * 10 + units;
+                    return n;
+                }
+                // digits only (fallback)
+                return parseInt(text.replace(/[^0-9]/g,'')) || 0;
             },
             getLunarDayString: function(day) {
                 const nStr1 = ['初', '十', '廿', '三'];
@@ -702,18 +780,31 @@
                 cell.appendChild(lunarSpan);
 
                 const activeFactory = factorySelect.value;
-                const activeTeam = teamSelect.value;
-                const shift = ShiftLogic.getShiftType(renderDate, activeTeam, activeFactory);
+                // show four-team stacked view by default
+                const teams = ['A','B','C','D'];
+                const shiftsWrap = document.createElement('div');
+                shiftsWrap.className = 'shift-list';
+                teams.forEach(t => {
+                    const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
+                    const tag = document.createElement('div');
+                    tag.className = `shift-tag ${s.cssClass} shift-mini`;
+                    tag.innerText = `${t} ${s.label}`;
+                    shiftsWrap.appendChild(tag);
+                });
+                cell.appendChild(shiftsWrap);
 
-                const shiftTag = document.createElement('div');
-                shiftTag.className = `shift-tag ${shift.cssClass}`;
-                shiftTag.innerText = shift.label;
-                cell.appendChild(shiftTag);
-
-                if (HolidayUtils.isPayDay(renderDate) || HolidayUtils.isAllowanceDay(renderDate)) {
-                    const dot = document.createElement('div');
-                    dot.className = 'special-day-dot';
-                    cell.appendChild(dot);
+                // pay / allowance badges instead of a small dot
+                if (HolidayUtils.isPayDay(renderDate)) {
+                    const payBadge = document.createElement('div');
+                    payBadge.className = 'pay-mark';
+                    payBadge.innerText = '薪';
+                    cell.appendChild(payBadge);
+                }
+                if (HolidayUtils.isAllowanceDay(renderDate)) {
+                    const allowBadge = document.createElement('div');
+                    allowBadge.className = 'allow-mark';
+                    allowBadge.innerText = '津';
+                    cell.appendChild(allowBadge);
                 }
 
                 cell.addEventListener('click', () => {
