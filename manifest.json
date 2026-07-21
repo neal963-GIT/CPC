@@ -3,7 +3,7 @@
   "name": "中油班表助手",
   "icons": [
     {
-      "src": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=192&h=192&fit=crop",
+      "src": "./LOGO.png",
       "type": "image/png",
       "sizes": "192x192"
     }
