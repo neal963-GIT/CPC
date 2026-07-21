@@ -14,15 +14,19 @@
     <style>
         :root {
             --font-scale: 1;
+            --app-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
             --surface: #fff;
             --accent: #8b5e3c;
             --accent-soft: #fff2e8;
+            --neutral-text: #6f5a4b;
+            --holiday-text: #8b5e3c;
         }
         *, *::before, *::after {
             box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: var(--app-font-family);
         }
         body {
+            font-family: var(--app-font-family);
             font-size: calc(16px * var(--font-scale));
             margin: 0;
             padding: 0 0 calc(70px + env(safe-area-inset-bottom)) 0;
@@ -60,12 +64,15 @@
         }
         .selector-group {
             display: flex;
-            gap: 10px;
+            justify-content: center;
+            gap: 8px;
             margin-top: 12px;
+            flex-wrap: wrap;
         }
-        select {
-            flex: 1;
-            padding: 10px;
+        .selector-group select {
+            flex: 0 0 180px;
+            width: 180px;
+            padding: 10px 12px;
             border-radius: 12px;
             border: 2px solid #f1e0d6;
             background-color: #fff;
@@ -73,6 +80,23 @@
             font-size: 1rem;
             outline: none;
             cursor: pointer;
+        }
+        select {
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 2px solid #f1e0d6;
+            background-color: #fff;
+            color: #5c4d4c;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .month-year-selectors .calendar-select-wrap {
+            width: 110px;
+        }
+        .calendar-select {
+            min-width: 100px;
+            max-width: 110px;
         }
         select:focus {
             border-color: #d4a373;
@@ -95,9 +119,60 @@
         }
         .calendar-header {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
             margin-bottom: 16px;
+        }
+        .calendar-nav-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+        .calendar-nav-btn {
+            border: none;
+            background: #fdf6f0;
+            color: var(--accent);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 6px rgba(139, 94, 60, 0.08);
+        }
+        .month-year-selectors {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .calendar-select-wrap {
+            flex: 0 0 auto;
+        }
+        .calendar-select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 2px solid #f1e0d6;
+            background-color: #fff;
+            color: #5c4d4c;
+            font-size: 1rem;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            min-height: 46px;
+            box-shadow: none;
+        }
+        #monthSelect, #yearSelect {
+            height: 46px;
+        }
+        .calendar-card {
+            touch-action: pan-y;
         }
         .calendar-btn {
             background: #fdf6f0;
@@ -123,11 +198,11 @@
             text-align: center;
             font-weight: bold;
             font-size: 0.9rem;
-            color: #a3938c;
+            color: var(--neutral-text);
             margin-bottom: 8px;
         }
         .weekdays div:nth-child(1), .weekdays div:nth-child(7) {
-            color: #e5989b;
+            color: #8b5e3c;
         }
         .days-grid {
             display: grid;
@@ -140,7 +215,7 @@
             flex-direction: column;
             justify-content: space-between;
             align-items: center;
-            padding: 4px 2px;
+            padding: 30px 2px 4px;
             border-radius: 14px;
             position: relative;
             cursor: pointer;
@@ -197,23 +272,31 @@
             bottom: 3px;
             box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.18);
         }
-        .pay-mark, .allow-mark {
+        .badge-group {
             position: absolute;
             top: 6px;
             right: 6px;
-            min-width: 22px;
-            height: 22px;
+            display: flex;
+            gap: 4px;
+            align-items: center;
+            justify-content: flex-end;
+            z-index: 2;
+        }
+        .pay-mark, .allow-mark {
+            min-width: 24px;
+            height: 24px;
             display:flex;
             align-items:center;
             justify-content:center;
-            border-radius:6px;
+            border-radius:999px;
             font-weight:700;
             color:#fff;
-            font-size:0.8rem;
+            font-size:0.75rem;
             box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+            padding: 0 6px;
         }
-        .pay-mark { background: linear-gradient(180deg,#1e90ff,#005ad6); }
-        .allow-mark { background: linear-gradient(180deg,#ffb84d,#ff8c1a); margin-right:34px; }
+        .pay-mark { background: linear-gradient(180deg,#4b97ff,#2c6fe0); }
+        .allow-mark { background: linear-gradient(180deg,#ffb96b,#ee8f1d); }
         .details-title {
             font-size: 1.05rem;
             font-weight: bold;
@@ -234,16 +317,16 @@
         .detail-label { color: #7a6b64; }
         .detail-value { font-weight: 600; color: #4a3e3d; }
         .holiday-badge {
-            background-color: #f8d7da;
-            color: #721c24;
+            background-color: #f7ece1;
+            color: #7b5a3a;
             padding: 2px 6px;
             border-radius: 8px;
             font-size: 0.8rem;
             font-weight: bold;
         }
         .payday-badge {
-            background-color: #fff3cd;
-            color: #856404;
+            background-color: #f4f0eb;
+            color: #6b5a4b;
             padding: 2px 6px;
             border-radius: 8px;
             font-size: 0.8rem;
@@ -332,6 +415,31 @@
             width: 100%;
             margin-top: 8px;
         }
+        .setting-group select {
+            width: 100%;
+            margin-top: 8px;
+        }
+        .font-size-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .font-size-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            border: 1px solid #f1e0d6;
+            border-radius: 12px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #5c4d4c;
+        }
+        .font-size-options input {
+            accent-color: var(--accent);
+        }
         @media (max-width: 480px) {
             body { padding-bottom: 84px; }
             header { padding: 12px; }
@@ -373,9 +481,18 @@
     <div class="container">
         <div class="calendar-card">
             <div class="calendar-header">
-                <button class="calendar-btn" id="prevMonth">◀</button>
-                <div class="current-month-year" id="monthYearDisplay">2026 年 7 月</div>
-                <button class="calendar-btn" id="nextMonth">▶</button>
+                <div class="calendar-nav-controls">
+                    <button class="calendar-nav-btn" id="prevMonthBtn" aria-label="上一個月">‹</button>
+                    <div class="month-year-selectors">
+                        <div class="calendar-select-wrap">
+                            <select id="monthSelect" class="calendar-select"></select>
+                        </div>
+                        <div class="calendar-select-wrap">
+                            <select id="yearSelect" class="calendar-select"></select>
+                        </div>
+                    </div>
+                    <button class="calendar-nav-btn" id="nextMonthBtn" aria-label="下一個月">›</button>
+                </div>
             </div>
             <div class="weekdays">
                 <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
@@ -446,8 +563,8 @@
             MORNING: { label: "早班", cssClass: "shift-morning" },
             EVENING: { label: "中班", cssClass: "shift-evening" },
             NIGHT: { label: "晚班", cssClass: "shift-night" },
-            SMALL_REST: { label: "早休", cssClass: "shift-small-rest" },
-            BIG_REST: { label: "晚休", cssClass: "shift-big-rest" }
+            SMALL_REST: { label: "小休", cssClass: "shift-small-rest" },
+            BIG_REST: { label: "大休", cssClass: "shift-big-rest" }
         };
 
         const ShiftLogic = {
@@ -513,8 +630,14 @@
                 // 農曆節日 - 取得農曆月/日
                 const lunar = this.getLunarParts(date);
 
-                // 小年 / 小年夜 (地區不同，包含常見日期 12/23 與 12/29)
-                if (lunar.month === 12 && (lunar.day === 23 || lunar.day === 29)) {
+                // 小年夜：該日的隔日是除夕
+                const tomorrow = new Date(date);
+                tomorrow.setDate(date.getDate() + 1);
+                const tomorrowLunar = this.getLunarParts(tomorrow);
+                const dayAfterTomorrow = new Date(date);
+                dayAfterTomorrow.setDate(date.getDate() + 2);
+                const dayAfterTomorrowLunar = this.getLunarParts(dayAfterTomorrow);
+                if (lunar.month === 12 && tomorrowLunar.month === 12 && dayAfterTomorrowLunar.month === 1 && dayAfterTomorrowLunar.day === 1) {
                     list.push("小年夜");
                 }
 
@@ -607,7 +730,7 @@
                     const mm = formatted.match(/(\d+)\s*月\s*(\d+)\s*日/);
                     if (mm) return { month: parseInt(mm[1], 10), day: parseInt(mm[2], 10) };
                 } catch (e) {
-                    console.warn('Intl chinese calendar not available:', e);
+                    // 於不支援的環境中自動退回到備用計算，避免干擾使用者。
                 }
 
                 // Final fallback: try to parse Chinese numerals from a longer formatted string
@@ -632,6 +755,23 @@
             getLunarDateString: function(date) {
                 const lunar = this.getLunarParts(date);
                 return `${this.numberToChineseMonth(lunar.month)}${this.getLunarDayString(lunar.day)}`;
+            },
+            numberToChineseMonth: function(month) {
+                const monthNames = {
+                    1: '正',
+                    2: '二',
+                    3: '三',
+                    4: '四',
+                    5: '五',
+                    6: '六',
+                    7: '七',
+                    8: '八',
+                    9: '九',
+                    10: '十',
+                    11: '冬',
+                    12: '臘'
+                };
+                return monthNames[month] || month.toString();
             },
             getLunarDayOnly: function(date) {
                 const lunar = this.getLunarParts(date);
@@ -679,11 +819,14 @@
 
         let currentDate = new Date();
         let selectedDate = new Date();
+        let pointerStartX = null;
 
         const factorySelect = document.getElementById('factorySelect');
         const teamSelect = document.getElementById('teamSelect');
-        const monthYearDisplay = document.getElementById('monthYearDisplay');
+        const monthSelect = document.getElementById('monthSelect');
+        const yearSelect = document.getElementById('yearSelect');
         const daysGrid = document.getElementById('daysGrid');
+        const calendarCard = document.querySelector('.calendar-card');
         const navItems = document.querySelectorAll('.nav-item');
         const overlay = document.getElementById('panelOverlay');
         const panelTitle = document.getElementById('panelTitle');
@@ -693,6 +836,41 @@
 
         function applyFontScale() {
             document.documentElement.style.setProperty('--font-scale', fontScale.toString());
+        }
+
+        function populateMonthYearSelectors() {
+            const monthNames = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+            monthSelect.innerHTML = monthNames.map((name, index) => `<option value="${index}">${name}</option>`).join('');
+
+            const startYear = 2000;
+            const endYear = 2100;
+            let yearOptions = '';
+            for (let year = startYear; year <= endYear; year++) {
+                yearOptions += `<option value="${year}">${year}年</option>`;
+            }
+            yearSelect.innerHTML = yearOptions;
+        }
+
+        function clampDate(year, month, day) {
+            const lastDay = new Date(year, month + 1, 0).getDate();
+            return Math.min(day, lastDay);
+        }
+
+        function gotoMonth(year, month) {
+            const safeDay = clampDate(year, month, currentDate.getDate());
+            currentDate = new Date(year, month, safeDay);
+            if (selectedDate.getFullYear() !== year || selectedDate.getMonth() !== month) {
+                selectedDate = new Date(year, month, clampDate(year, month, selectedDate.getDate()));
+            }
+            renderCalendar();
+        }
+
+        function goToPreviousMonth() {
+            gotoMonth(currentDate.getFullYear(), currentDate.getMonth() - 1);
+        }
+
+        function goToNextMonth() {
+            gotoMonth(currentDate.getFullYear(), currentDate.getMonth() + 1);
         }
 
         function openPanel(type) {
@@ -712,20 +890,25 @@
                 panelTitle.innerText = '⚙️ 設定';
                 panelContent.innerHTML = `
                     <div class="setting-group">
-                        <label for="fontScaleRange">字體大小 <span id="fontScaleValue">100%</span></label>
-                        <input id="fontScaleRange" type="range" min="0.9" max="1.3" step="0.05" value="${fontScale}">
+                        <p>字體大小</p>
+                        <div class="font-size-options">
+                            <label><input type="radio" name="fontSizeOption" value="0.95"> 小</label>
+                            <label><input type="radio" name="fontSizeOption" value="1" checked> 中</label>
+                            <label><input type="radio" name="fontSizeOption" value="1.15"> 大</label>
+                        </div>
                     </div>
                     <div class="setting-group">
-                        <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟大字體模式。</p>
+                        <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟夜間模式。</p>
                     </div>
                 `;
-                const rangeInput = document.getElementById('fontScaleRange');
-                const valueLabel = document.getElementById('fontScaleValue');
-                rangeInput.addEventListener('input', (event) => {
-                    fontScale = parseFloat(event.target.value);
-                    valueLabel.innerText = `${Math.round(fontScale * 100)}%`;
-                    applyFontScale();
+                const sizeOptions = document.querySelectorAll('input[name="fontSizeOption"]');
+                sizeOptions.forEach((option) => {
+                    option.addEventListener('change', (event) => {
+                        fontScale = parseFloat(event.target.value);
+                        applyFontScale();
+                    });
                 });
+                document.querySelector('input[name="fontSizeOption"][value="' + fontScale + '"]')?.setAttribute('checked', 'checked');
                 // no view-mode radios (single-team ABCD selection used)
             }
             overlay.classList.add('open');
@@ -734,7 +917,6 @@
         function renderCalendar() {
             const year = currentDate.getFullYear();
             const month = currentDate.getMonth();
-            monthYearDisplay.innerText = `${year} 年 ${month + 1} 月`;
 
             const firstDayOfMonth = new Date(year, month, 1);
             const lastDayOfMonth = new Date(year, month + 1, 0);
@@ -742,6 +924,8 @@
             const startDate = new Date(firstDayOfMonth);
             startDate.setDate(startDate.getDate() - startDayOfWeek);
 
+            if (monthSelect) monthSelect.value = month.toString();
+            if (yearSelect) yearSelect.value = year.toString();
             daysGrid.innerHTML = '';
 
             for (let i = 0; i < 42; i++) {
@@ -792,17 +976,25 @@
                 cell.appendChild(shiftTag);
 
                 // pay / allowance badges instead of a small dot
+                const badgeGroup = document.createElement('div');
+                badgeGroup.className = 'badge-group';
+                let hasBadge = false;
                 if (HolidayUtils.isPayDay(renderDate)) {
                     const payBadge = document.createElement('div');
                     payBadge.className = 'pay-mark';
                     payBadge.innerText = '薪';
-                    cell.appendChild(payBadge);
+                    badgeGroup.appendChild(payBadge);
+                    hasBadge = true;
                 }
                 if (HolidayUtils.isAllowanceDay(renderDate)) {
                     const allowBadge = document.createElement('div');
                     allowBadge.className = 'allow-mark';
                     allowBadge.innerText = '津';
-                    cell.appendChild(allowBadge);
+                    badgeGroup.appendChild(allowBadge);
+                    hasBadge = true;
+                }
+                if (hasBadge) {
+                    cell.appendChild(badgeGroup);
                 }
 
                 cell.addEventListener('click', () => {
@@ -840,14 +1032,30 @@
             document.getElementById('detailHoliday').innerHTML = holidayText || '無特殊節日';
         }
 
-        document.getElementById('prevMonth').addEventListener('click', () => {
-            currentDate.setMonth(currentDate.getMonth() - 1);
-            renderCalendar();
+        monthSelect.addEventListener('change', () => {
+            gotoMonth(currentDate.getFullYear(), parseInt(monthSelect.value, 10));
         });
 
-        document.getElementById('nextMonth').addEventListener('click', () => {
-            currentDate.setMonth(currentDate.getMonth() + 1);
-            renderCalendar();
+        yearSelect.addEventListener('change', () => {
+            gotoMonth(parseInt(yearSelect.value, 10), currentDate.getMonth());
+        });
+
+        calendarCard.addEventListener('pointerdown', (event) => {
+            pointerStartX = event.clientX;
+        });
+        calendarCard.addEventListener('pointercancel', () => {
+            pointerStartX = null;
+        });
+        calendarCard.addEventListener('pointerup', (event) => {
+            if (pointerStartX === null) return;
+            const deltaX = event.clientX - pointerStartX;
+            pointerStartX = null;
+            if (Math.abs(deltaX) < 50) return;
+            if (deltaX < 0) {
+                goToNextMonth();
+            } else {
+                goToPreviousMonth();
+            }
         });
 
         navItems.forEach((item) => {
@@ -879,9 +1087,13 @@
         factorySelect.addEventListener('change', renderCalendar);
         teamSelect.addEventListener('change', renderCalendar);
 
+        document.getElementById('prevMonthBtn').addEventListener('click', goToPreviousMonth);
+        document.getElementById('nextMonthBtn').addEventListener('click', goToNextMonth);
+
         applyFontScale();
 
         window.addEventListener('load', () => {
+            populateMonthYearSelectors();
             renderCalendar();
         });
     </script>
