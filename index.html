@@ -12,11 +12,18 @@
     <link rel="apple-touch-icon" href="./LOGO.png">
     <link rel="icon" href="./LOGO.png" type="image/png">
     <style>
+        :root {
+            --font-scale: 1;
+            --surface: #fff;
+            --accent: #8b5e3c;
+            --accent-soft: #fff2e8;
+        }
         *, *::before, *::after {
             box-sizing: border-box;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
         body {
+            font-size: calc(16px * var(--font-scale));
             margin: 0;
             padding: 0 0 calc(70px + env(safe-area-inset-bottom)) 0;
             background-color: #fdf6f0;
@@ -245,6 +252,65 @@
         }
         .nav-item.active { color: #8b5e3c; font-weight: bold; }
         .nav-icon { font-size: 1.3rem; margin-bottom: 2px; }
+        .panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 62, 61, 0.28);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+        }
+        .panel-overlay.open { display: flex; }
+        .panel-card {
+            width: min(100%, 520px);
+            background: var(--surface);
+            border-radius: 24px 24px 16px 16px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .panel-close {
+            border: none;
+            background: #fdf6f0;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            color: var(--accent);
+        }
+        .panel-content p, .panel-content li {
+            color: #5c4d4c;
+            line-height: 1.6;
+        }
+        .panel-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .setting-group {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #f1e0d6;
+            border-radius: 14px;
+            background: #fffaf7;
+        }
+        .setting-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #6b4c35;
+        }
+        .setting-group input[type="range"] {
+            width: 100%;
+            margin-top: 8px;
+        }
         @media (max-width: 480px) {
             body { padding-bottom: 84px; }
             header { padding: 12px; }
@@ -320,17 +386,27 @@
     </div>
 
     <div class="bottom-nav">
-        <div class="nav-item active">
+        <div class="nav-item active" data-nav="calendar">
             <span class="nav-icon">📅</span>
             <span>班表月曆</span>
         </div>
-        <div class="nav-item" onclick="alert('備忘錄與下一階段功能敬請期待！🐾')">
+        <div class="nav-item" data-nav="memo">
             <span class="nav-icon">📝</span>
             <span>日曆備忘</span>
         </div>
-        <div class="nav-item" onclick="alert('可在這裡自行調整字體大小與偏好樣式，之後會進一步擴充成完整設定頁。🐱')">
+        <div class="nav-item" data-nav="settings">
             <span class="nav-icon">⚙️</span>
             <span>設定</span>
+        </div>
+    </div>
+
+    <div class="panel-overlay" id="panelOverlay">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h3 id="panelTitle">內容</h3>
+                <button class="panel-close" id="closePanel">✕</button>
+            </div>
+            <div class="panel-content" id="panelContent"></div>
         </div>
     </div>
 
@@ -412,19 +488,21 @@
                 const solarTerm = this.getSolarTerm(date);
                 if (solarTerm === "清明") list.push("清明節");
 
-                const lunarStr = this.getLunarDateString(date);
-                if (lunarStr.includes("正月初一")) list.push("春節");
-                if (lunarStr.includes("正月初二")) list.push("初二");
-                if (lunarStr.includes("正月初三")) list.push("初三");
-                if (lunarStr.includes("五月初五")) list.push("端午節");
-                if (lunarStr.includes("八月十五")) list.push("中秋節");
-                if (lunarStr.includes("腊月三十") || lunarStr.includes("腊月廿九")) {
+                const lunar = this.getLunarParts(date);
+                if (lunar.month === 12 && lunar.day >= 29) {
                     const tomorrow = new Date(date);
                     tomorrow.setDate(date.getDate() + 1);
-                    if (this.getLunarDateString(tomorrow).includes("正月初一")) {
+                    const nextLunar = this.getLunarParts(tomorrow);
+                    if (nextLunar.month === 1 && nextLunar.day === 1) {
                         list.push("除夕");
                     }
                 }
+
+                if (lunar.month === 1 && lunar.day === 1) list.push("春節");
+                if (lunar.month === 1 && lunar.day === 2) list.push("初二");
+                if (lunar.month === 1 && lunar.day === 3) list.push("初三");
+                if (lunar.month === 5 && lunar.day === 5) list.push("端午節");
+                if (lunar.month === 8 && lunar.day === 15) list.push("中秋節");
 
                 return list;
             },
@@ -473,49 +551,49 @@
             isAllowanceDay: function(date) {
                 return date.getDate() === 25;
             },
-            getLunarDateString: function(date) {
+            getLunarParts: function(date) {
+                const lunar = this.getLunarDateInfo(date);
+                return {
+                    month: lunar.month,
+                    day: lunar.day
+                };
+            },
+            getLunarDateInfo: function(date) {
                 try {
                     const formatter = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
-                        month: 'long',
+                        year: 'numeric',
+                        month: 'numeric',
                         day: 'numeric'
                     });
-                    const formatted = formatter.format(date).replace('年', '').trim();
-                    if (formatted && !/^[mM]\d{1,2}/i.test(formatted)) {
-                        return formatted;
+                    const formatted = formatter.format(date);
+                    const match = formatted.match(/(\d+)年(\d+)月(\d+)日/);
+                    if (match) {
+                        return { month: parseInt(match[2], 10), day: parseInt(match[3], 10) };
                     }
                 } catch (error) {
                     console.warn('Chinese calendar format not supported in this browser:', error);
                 }
                 const month = date.getMonth() + 1;
                 const day = date.getDate();
-                return `${this.numberToChineseMonth(month)}${this.numberToChineseDay(day)}`;
+                return { month, day };
+            },
+            getLunarDateString: function(date) {
+                const lunar = this.getLunarParts(date);
+                return `${this.getLunarDayString(lunar.day)}`;
             },
             getLunarDayOnly: function(date) {
-                const full = this.getLunarDateString(date);
-                const raw = String(full || '').trim();
-                if (raw.includes('月')) {
-                    const monthMatch = raw.match(/([一二三四五六七八九十]+月)/);
-                    const dayMatch = raw.match(/(初[一二三四五六七八九十]+|[一二三四五六七八九十]+日)/);
-                    const monthText = monthMatch ? monthMatch[1] : '';
-                    const dayText = dayMatch ? dayMatch[1] : '';
-                    if (monthText && dayText) {
-                        return `${monthText}${dayText.replace('日', '')}`;
-                    }
-                    return raw.substring(raw.indexOf('月') + 1).replace('日', '');
-                }
-                const fallbackMatch = raw.match(/(?:m|M)?\s*(\d{1,2})\s*(?:\/|\-|\.|\s)?\s*(\d{1,2})/i);
-                if (fallbackMatch) {
-                    return `${this.numberToChineseMonth(parseInt(fallbackMatch[1], 10))}${this.numberToChineseDay(parseInt(fallbackMatch[2], 10))}`;
-                }
-                return raw || '－';
+                const lunar = this.getLunarParts(date);
+                return this.getLunarDayString(lunar.day);
             },
-            numberToChineseMonth: function(num) {
-                const map = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-                return map[num] || `${num}月`;
-            },
-            numberToChineseDay: function(num) {
-                const map = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '二十一', '二十二', '二十三', '二十四', '二十五', '二十六', '二十七', '二十八', '二十九', '三十'];
-                return map[num] || `${num}日`;
+            getLunarDayString: function(day) {
+                const nStr1 = ['初', '十', '廿', '三'];
+                const nStr2 = ['十', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+                if (day === 10) return '初十';
+                if (day === 20) return '二十';
+                if (day === 30) return '三十';
+                const tens = Math.floor(day / 10);
+                const units = day % 10;
+                return `${nStr1[tens] || ''}${nStr2[units] || ''}`;
             }
         };
 
@@ -526,6 +604,51 @@
         const teamSelect = document.getElementById('teamSelect');
         const monthYearDisplay = document.getElementById('monthYearDisplay');
         const daysGrid = document.getElementById('daysGrid');
+        const navItems = document.querySelectorAll('.nav-item');
+        const overlay = document.getElementById('panelOverlay');
+        const panelTitle = document.getElementById('panelTitle');
+        const panelContent = document.getElementById('panelContent');
+        const closePanelBtn = document.getElementById('closePanel');
+        let fontScale = 1;
+
+        function applyFontScale() {
+            document.documentElement.style.setProperty('--font-scale', fontScale.toString());
+        }
+
+        function openPanel(type) {
+            if (type === 'memo') {
+                panelTitle.innerText = '📝 日曆備忘';
+                panelContent.innerHTML = `
+                    <div class="panel-content">
+                        <p>這裡可以放你自己的備忘提醒，例如：</p>
+                        <ul class="panel-list">
+                            <li>下次休假前把班表拍一張</li>
+                            <li>發薪日、津貼日先記筆記</li>
+                            <li>特別節日先排好準備</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (type === 'settings') {
+                panelTitle.innerText = '⚙️ 設定';
+                panelContent.innerHTML = `
+                    <div class="setting-group">
+                        <label for="fontScaleRange">字體大小 <span id="fontScaleValue">100%</span></label>
+                        <input id="fontScaleRange" type="range" min="0.9" max="1.3" step="0.05" value="${fontScale}">
+                    </div>
+                    <div class="setting-group">
+                        <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟大字體模式。</p>
+                    </div>
+                `;
+                const rangeInput = document.getElementById('fontScaleRange');
+                const valueLabel = document.getElementById('fontScaleValue');
+                rangeInput.addEventListener('input', (event) => {
+                    fontScale = parseFloat(event.target.value);
+                    valueLabel.innerText = `${Math.round(fontScale * 100)}%`;
+                    applyFontScale();
+                });
+            }
+            overlay.classList.add('open');
+        }
 
         function renderCalendar() {
             const year = currentDate.getFullYear();
@@ -638,8 +761,36 @@
             renderCalendar();
         });
 
+        navItems.forEach((item) => {
+            item.addEventListener('click', () => {
+                document.querySelector('.nav-item.active')?.classList.remove('active');
+                item.classList.add('active');
+                if (item.dataset.nav === 'calendar') {
+                    overlay.classList.remove('open');
+                } else {
+                    openPanel(item.dataset.nav);
+                }
+            });
+        });
+
+        closePanelBtn.addEventListener('click', () => {
+            overlay.classList.remove('open');
+            document.querySelector('.nav-item.active')?.classList.remove('active');
+            document.querySelector('.nav-item[data-nav="calendar"]')?.classList.add('active');
+        });
+
+        overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+                overlay.classList.remove('open');
+                document.querySelector('.nav-item.active')?.classList.remove('active');
+                document.querySelector('.nav-item[data-nav="calendar"]')?.classList.add('active');
+            }
+        });
+
         factorySelect.addEventListener('change', renderCalendar);
         teamSelect.addEventListener('change', renderCalendar);
+
+        applyFontScale();
 
         window.addEventListener('load', () => {
             renderCalendar();
