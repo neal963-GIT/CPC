@@ -21,13 +21,16 @@
             --neutral-text: #6f5a4b;
             --holiday-text: #8b5e3c;
         }
+        html {
+            font-size: calc(16px * var(--font-scale));
+        }
         *, *::before, *::after {
             box-sizing: border-box;
             font-family: var(--app-font-family);
         }
         body {
             font-family: var(--app-font-family);
-            font-size: calc(16px * var(--font-scale));
+            font-size: 1rem;
             margin: 0;
             padding: 0 0 calc(70px + env(safe-area-inset-bottom)) 0;
             background-color: #fdf6f0;
@@ -70,8 +73,9 @@
             flex-wrap: wrap;
         }
         .selector-group select {
-            flex: 0 0 180px;
-            width: 180px;
+            flex: 1 1 140px;
+            min-width: 140px;
+            max-width: 220px;
             padding: 10px 12px;
             border-radius: 12px;
             border: 2px solid #f1e0d6;
@@ -80,6 +84,7 @@
             font-size: 1rem;
             outline: none;
             cursor: pointer;
+            width: auto;
         }
         select {
             padding: 10px 12px;
@@ -92,7 +97,8 @@
             cursor: pointer;
         }
         .month-year-selectors .calendar-select-wrap {
-            width: 110px;
+            width: auto;
+            flex: 1 1 auto;
         }
         .calendar-select {
             min-width: 100px;
@@ -444,7 +450,29 @@
             body { padding-bottom: 84px; }
             header { padding: 12px; }
             .header-title { font-size: 1.1rem; }
-            .selector-group { flex-direction: column; gap: 8px; }
+            .selector-group {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            .selector-group select {
+                flex: 1 1 calc(50% - 8px);
+                min-width: 120px;
+                max-width: none;
+            }
+            .calendar-nav-controls {
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .month-year-selectors {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .calendar-select {
+                min-width: 120px;
+                max-width: calc(50% - 8px);
+            }
             .container { padding: 8px; }
             .calendar-card, .details-card { padding: 12px; border-radius: 18px; }
             .current-month-year { font-size: 1.05rem; }
@@ -820,6 +848,7 @@
         let currentDate = new Date();
         let selectedDate = new Date();
         let pointerStartX = null;
+        let showBadges = true;
 
         const factorySelect = document.getElementById('factorySelect');
         const teamSelect = document.getElementById('teamSelect');
@@ -836,6 +865,7 @@
 
         function applyFontScale() {
             document.documentElement.style.setProperty('--font-scale', fontScale.toString());
+            document.documentElement.style.fontSize = `calc(16px * ${fontScale})`;
         }
 
         function populateMonthYearSelectors() {
@@ -898,6 +928,10 @@
                         </div>
                     </div>
                     <div class="setting-group">
+                        <label for="showBadgeToggle">顯示薪津標記</label>
+                        <input id="showBadgeToggle" type="checkbox" ${showBadges ? 'checked' : ''}>
+                    </div>
+                    <div class="setting-group">
                         <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟夜間模式。</p>
                     </div>
                 `;
@@ -906,10 +940,15 @@
                     option.addEventListener('change', (event) => {
                         fontScale = parseFloat(event.target.value);
                         applyFontScale();
+                        renderCalendar();
                     });
                 });
+                const badgeToggle = document.getElementById('showBadgeToggle');
+                badgeToggle.addEventListener('change', (event) => {
+                    showBadges = event.target.checked;
+                    renderCalendar();
+                });
                 document.querySelector('input[name="fontSizeOption"][value="' + fontScale + '"]')?.setAttribute('checked', 'checked');
-                // no view-mode radios (single-team ABCD selection used)
             }
             overlay.classList.add('open');
         }
@@ -993,7 +1032,7 @@
                     badgeGroup.appendChild(allowBadge);
                     hasBadge = true;
                 }
-                if (hasBadge) {
+                if (hasBadge && showBadges) {
                     cell.appendChild(badgeGroup);
                 }
 
