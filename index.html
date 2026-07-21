@@ -717,11 +717,6 @@
                     </div>
                     <div class="setting-group">
                         <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟大字體模式。</p>
-                        <label style="margin-top:8px; display:block; font-weight:600;">班表顯示樣式</label>
-                        <div style="margin-top:6px;">
-                            <label><input type="radio" name="viewMode" value="stack"> 疊列顯示（各班完整標示）</label><br>
-                            <label><input type="radio" name="viewMode" value="compact"> 簡潔顯示（只顯示班別字母）</label>
-                        </div>
                     </div>
                 `;
                 const rangeInput = document.getElementById('fontScaleRange');
@@ -731,10 +726,7 @@
                     valueLabel.innerText = `${Math.round(fontScale * 100)}%`;
                     applyFontScale();
                 });
-                // initialize view mode radios
-                const savedMode = localStorage.getItem('teamViewMode') || 'stack';
-                const radios = document.getElementsByName('viewMode');
-                radios.forEach(r => { if (r.value === savedMode) r.checked = true; r.addEventListener('change', (e)=>{ localStorage.setItem('teamViewMode', e.target.value); renderCalendar(); }); });
+                // no view-mode radios (single-team ABCD selection used)
             }
             overlay.classList.add('open');
         }
@@ -791,31 +783,13 @@
                 cell.appendChild(lunarSpan);
 
                 const activeFactory = factorySelect.value;
-                const teams = ['A','B','C','D'];
-                const mode = localStorage.getItem('teamViewMode') || 'stack';
-                if (mode === 'stack') {
-                    const shiftsWrap = document.createElement('div');
-                    shiftsWrap.className = 'shift-list';
-                    teams.forEach(t => {
-                        const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
-                        const tag = document.createElement('div');
-                        tag.className = `shift-tag ${s.cssClass} shift-mini`;
-                        tag.innerText = `${t} ${s.label}`;
-                        shiftsWrap.appendChild(tag);
-                    });
-                    cell.appendChild(shiftsWrap);
-                } else {
-                    const compact = document.createElement('div');
-                    compact.className = 'shift-compact';
-                    teams.forEach(t => {
-                        const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
-                        const b = document.createElement('span');
-                        b.className = `shift-abbr ${s.cssClass}`;
-                        b.innerText = t;
-                        compact.appendChild(b);
-                    });
-                    cell.appendChild(compact);
-                }
+                const activeTeam = teamSelect.value;
+                const shift = ShiftLogic.getShiftType(renderDate, activeTeam, activeFactory);
+
+                const shiftTag = document.createElement('div');
+                shiftTag.className = `shift-tag ${shift.cssClass}`;
+                shiftTag.innerText = shift.label;
+                cell.appendChild(shiftTag);
 
                 // pay / allowance badges instead of a small dot
                 if (HolidayUtils.isPayDay(renderDate)) {
