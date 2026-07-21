@@ -181,6 +181,8 @@
         }
         .shift-list { display:flex; flex-direction: column; gap:4px; width:100%; align-items:center; }
         .shift-mini { width:92%; font-size:0.65rem; padding:2px 6px; border-radius:8px; }
+        .shift-compact { display:flex; gap:6px; align-items:center; justify-content:center; margin-top:4px; }
+        .shift-abbr { display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; border-radius:6px; color:#fff; font-weight:700; font-size:0.8rem; }
         .shift-morning { background-color: #e2f0cb; color: #4b6b1d; }
         .shift-evening { background-color: #ffebd1; color: #b56c1d; }
         .shift-night { background-color: #d1ecf1; color: #0c5460; }
@@ -715,6 +717,11 @@
                     </div>
                     <div class="setting-group">
                         <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟大字體模式。</p>
+                        <label style="margin-top:8px; display:block; font-weight:600;">班表顯示樣式</label>
+                        <div style="margin-top:6px;">
+                            <label><input type="radio" name="viewMode" value="stack"> 疊列顯示（各班完整標示）</label><br>
+                            <label><input type="radio" name="viewMode" value="compact"> 簡潔顯示（只顯示班別字母）</label>
+                        </div>
                     </div>
                 `;
                 const rangeInput = document.getElementById('fontScaleRange');
@@ -724,6 +731,10 @@
                     valueLabel.innerText = `${Math.round(fontScale * 100)}%`;
                     applyFontScale();
                 });
+                // initialize view mode radios
+                const savedMode = localStorage.getItem('teamViewMode') || 'stack';
+                const radios = document.getElementsByName('viewMode');
+                radios.forEach(r => { if (r.value === savedMode) r.checked = true; r.addEventListener('change', (e)=>{ localStorage.setItem('teamViewMode', e.target.value); renderCalendar(); }); });
             }
             overlay.classList.add('open');
         }
@@ -780,18 +791,31 @@
                 cell.appendChild(lunarSpan);
 
                 const activeFactory = factorySelect.value;
-                // show four-team stacked view by default
                 const teams = ['A','B','C','D'];
-                const shiftsWrap = document.createElement('div');
-                shiftsWrap.className = 'shift-list';
-                teams.forEach(t => {
-                    const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
-                    const tag = document.createElement('div');
-                    tag.className = `shift-tag ${s.cssClass} shift-mini`;
-                    tag.innerText = `${t} ${s.label}`;
-                    shiftsWrap.appendChild(tag);
-                });
-                cell.appendChild(shiftsWrap);
+                const mode = localStorage.getItem('teamViewMode') || 'stack';
+                if (mode === 'stack') {
+                    const shiftsWrap = document.createElement('div');
+                    shiftsWrap.className = 'shift-list';
+                    teams.forEach(t => {
+                        const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
+                        const tag = document.createElement('div');
+                        tag.className = `shift-tag ${s.cssClass} shift-mini`;
+                        tag.innerText = `${t} ${s.label}`;
+                        shiftsWrap.appendChild(tag);
+                    });
+                    cell.appendChild(shiftsWrap);
+                } else {
+                    const compact = document.createElement('div');
+                    compact.className = 'shift-compact';
+                    teams.forEach(t => {
+                        const s = ShiftLogic.getShiftType(renderDate, t, activeFactory);
+                        const b = document.createElement('span');
+                        b.className = `shift-abbr ${s.cssClass}`;
+                        b.innerText = t;
+                        compact.appendChild(b);
+                    });
+                    cell.appendChild(compact);
+                }
 
                 // pay / allowance badges instead of a small dot
                 if (HolidayUtils.isPayDay(renderDate)) {
