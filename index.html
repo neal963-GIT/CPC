@@ -15,11 +15,46 @@
         :root {
             --font-scale: 1;
             --app-font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            --bg: #fdf6f0;
             --surface: #fff;
+            --text: #4a3e3d;
+            --text-secondary: #5c4d4c;
+            --text-muted: #7a6b64;
             --accent: #8b5e3c;
             --accent-soft: #fff2e8;
             --neutral-text: #6f5a4b;
             --holiday-text: #8b5e3c;
+            --border: #f1e0d6;
+            --border-soft: rgba(241, 224, 214, 0.5);
+            --header-shadow: rgba(139, 94, 60, 0.08);
+            --card-shadow: rgba(139, 94, 60, 0.05);
+            --weekend-bg: #fff8f7;
+            --selected-bg: #fff2e8;
+            --nav-bg: #fff;
+            --overlay-bg: rgba(74, 62, 61, 0.28);
+            --input-bg: #fff;
+            --lunar-text: #a3938c;
+        }
+        [data-theme="dark"] {
+            --bg: #1c1816;
+            --surface: #2b2523;
+            --text: #f0e8e4;
+            --text-secondary: #d4c8c0;
+            --text-muted: #a89890;
+            --accent: #d4a373;
+            --accent-soft: #3d322c;
+            --neutral-text: #c4b4a8;
+            --holiday-text: #d4a373;
+            --border: #4a403c;
+            --border-soft: rgba(74, 64, 60, 0.5);
+            --header-shadow: rgba(0, 0, 0, 0.25);
+            --card-shadow: rgba(0, 0, 0, 0.2);
+            --weekend-bg: #322c2a;
+            --selected-bg: #3d322c;
+            --nav-bg: #2b2523;
+            --overlay-bg: rgba(0, 0, 0, 0.55);
+            --input-bg: #352f2c;
+            --lunar-text: #9a8a82;
         }
         html {
             font-size: calc(16px * var(--font-scale));
@@ -33,8 +68,8 @@
             font-size: 1rem;
             margin: 0;
             padding: 0 0 calc(70px + env(safe-area-inset-bottom)) 0;
-            background-color: #fdf6f0;
-            color: #4a3e3d;
+            background-color: var(--bg);
+            color: var(--text);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -45,9 +80,9 @@
         header {
             width: 100%;
             max-width: 500px;
-            background: #fff;
+            background: var(--surface);
             padding: 16px;
-            box-shadow: 0 4px 12px rgba(139, 94, 60, 0.08);
+            box-shadow: 0 4px 12px var(--header-shadow);
             border-bottom-left-radius: 20px;
             border-bottom-right-radius: 20px;
             text-align: center;
@@ -58,7 +93,7 @@
         .header-title {
             font-size: 1.4rem;
             font-weight: bold;
-            color: #8b5e3c;
+            color: var(--accent);
             margin: 0;
             display: flex;
             align-items: center;
@@ -78,9 +113,9 @@
             max-width: 220px;
             padding: 10px 12px;
             border-radius: 12px;
-            border: 2px solid #f1e0d6;
-            background-color: #fff;
-            color: #5c4d4c;
+            border: 2px solid var(--border);
+            background-color: var(--input-bg);
+            color: var(--text-secondary);
             font-size: 1rem;
             outline: none;
             cursor: pointer;
@@ -89,20 +124,16 @@
         select {
             padding: 10px 12px;
             border-radius: 12px;
-            border: 2px solid #f1e0d6;
-            background-color: #fff;
-            color: #5c4d4c;
+            border: 2px solid var(--border);
+            background-color: var(--input-bg);
+            color: var(--text-secondary);
             font-size: 1rem;
             outline: none;
             cursor: pointer;
         }
         .month-year-selectors .calendar-select-wrap {
-            width: auto;
-            flex: 1 1 auto;
-        }
-        .calendar-select {
-            min-width: 100px;
-            max-width: 110px;
+            flex: 1 1 0;
+            min-width: 0;
         }
         select:focus {
             border-color: #d4a373;
@@ -116,12 +147,12 @@
             overflow-y: auto;
         }
         .calendar-card, .details-card {
-            background: #fff;
+            background: var(--surface);
             border-radius: 24px;
             padding: 16px;
-            box-shadow: 0 6px 16px rgba(139, 94, 60, 0.05);
+            box-shadow: 0 6px 16px var(--card-shadow);
             margin-bottom: 16px;
-            border: 1px solid rgba(241, 224, 214, 0.5);
+            border: 1px solid var(--border-soft);
         }
         .calendar-header {
             display: flex;
@@ -139,64 +170,46 @@
             width: 100%;
             flex-wrap: wrap;
         }
-        .calendar-nav-btn {
-            border: none;
-            background: #fdf6f0;
-            color: var(--accent);
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.1rem;
-            box-shadow: 0 2px 6px rgba(139, 94, 60, 0.08);
-        }
         .month-year-selectors {
             display: flex;
-            gap: 10px;
-            align-items: center;
+            gap: 8px;
+            align-items: stretch;
             justify-content: center;
-            flex-wrap: wrap;
+            width: 100%;
         }
         .calendar-select-wrap {
-            flex: 0 0 auto;
+            flex: 1 1 0;
+            min-width: 0;
         }
-        .calendar-select {
+        .calendar-select, .today-btn {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px 8px;
             border-radius: 14px;
-            border: 2px solid #f1e0d6;
-            background-color: #fff;
-            color: #5c4d4c;
+            border: 2px solid var(--border);
+            background-color: var(--input-bg);
+            color: var(--text-secondary);
             font-size: 1rem;
             outline: none;
-            appearance: none;
-            -webkit-appearance: none;
             min-height: 46px;
+            height: 46px;
             box-shadow: none;
         }
-        #monthSelect, #yearSelect {
-            height: 46px;
+        .calendar-select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+        .today-btn {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .today-btn:active {
+            opacity: 0.85;
         }
         .calendar-card {
             touch-action: pan-y;
-        }
-        .calendar-btn {
-            background: #fdf6f0;
-            border: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-size: 1.1rem;
-            color: #8b5e3c;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .current-month-year {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: #6b4c35;
         }
         .weekdays {
             display: grid;
@@ -225,7 +238,7 @@
             border-radius: 14px;
             position: relative;
             cursor: pointer;
-            background: #fff;
+            background: var(--surface);
             border: 1px solid transparent;
             overflow: hidden;
         }
@@ -233,13 +246,13 @@
             opacity: 0.45;
         }
         .day-cell.weekend {
-            background: #fff8f7;
+            background: var(--weekend-bg);
         }
         .day-cell.today {
-            border: 2px solid #8b5e3c !important;
+            border: 2px solid var(--accent) !important;
         }
         .day-cell.selected-day {
-            background: #fff2e8;
+            background: var(--selected-bg);
             border-color: #d4a373;
         }
         .day-num {
@@ -248,7 +261,7 @@
         }
         .lunar-text {
             font-size: 0.7rem;
-            color: #a3938c;
+            color: var(--lunar-text);
             margin-top: -2px;
             min-height: 1.3em;
         }
@@ -303,25 +316,152 @@
         }
         .pay-mark { background: linear-gradient(180deg,#4b97ff,#2c6fe0); }
         .allow-mark { background: linear-gradient(180deg,#ffb96b,#ee8f1d); }
+        .memo-dot {
+            width: 7px;
+            height: 7px;
+            background: #9b59b6;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 4px;
+            left: 6px;
+            box-shadow: 0 0 0 2px rgba(155, 89, 182, 0.2);
+        }
         .details-title {
             font-size: 1.05rem;
             font-weight: bold;
-            color: #8b5e3c;
+            color: var(--accent);
             margin-top: 0;
             margin-bottom: 12px;
+        }
+        .memo-section {
+            margin-top: 4px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+        .memo-section .details-title {
+            margin-bottom: 8px;
+        }
+        .memo-textarea {
+            width: 100%;
+            min-height: 72px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            resize: vertical;
+            outline: none;
+            line-height: 1.5;
+        }
+        .memo-textarea:focus {
+            border-color: #d4a373;
+        }
+        .memo-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .memo-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .memo-btn-save {
+            background: var(--accent);
+            color: #fff;
+        }
+        .memo-btn-clear {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+        .memo-btn-calendar {
+            background: #e8f3ff;
+            color: #276a9f;
+        }
+        .memo-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+        .memo-search {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+        .memo-search:focus {
+            border-color: #d4a373;
+        }
+        .memo-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .memo-page-button {
+            padding: 7px 10px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            cursor: pointer;
+        }
+        .memo-page-button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+        .memo-list-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+            cursor: pointer;
+        }
+        .memo-list-item:last-child {
+            border-bottom: none;
+        }
+        .memo-list-date {
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+        .memo-list-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .memo-empty {
+            color: var(--text-muted);
+            font-size: 0.95rem;
         }
         .detail-item {
             display: flex;
             justify-content: space-between;
             padding: 10px 0;
-            border-bottom: 1px dashed #f1e0d6;
+            border-bottom: 1px dashed var(--border);
             font-size: 1rem;
         }
         .detail-item:last-child {
             border-bottom: none;
         }
-        .detail-label { color: #7a6b64; }
-        .detail-value { font-weight: 600; color: #4a3e3d; }
+        .detail-label { color: var(--text-muted); }
+        .detail-value { font-weight: 600; color: var(--text); }
         .holiday-badge {
             background-color: #f7ece1;
             color: #7b5a3a;
@@ -343,9 +483,9 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #fff;
+            background: var(--nav-bg);
             height: 60px;
-            box-shadow: 0 -4px 12px rgba(139, 94, 60, 0.06);
+            box-shadow: 0 -4px 12px var(--header-shadow);
             display: flex;
             justify-content: space-around;
             align-items: center;
@@ -360,12 +500,12 @@
             text-decoration: none;
             cursor: pointer;
         }
-        .nav-item.active { color: #8b5e3c; font-weight: bold; }
+        .nav-item.active { color: var(--accent); font-weight: bold; }
         .nav-icon { font-size: 1.3rem; margin-bottom: 2px; }
         .panel-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(74, 62, 61, 0.28);
+            background: var(--overlay-bg);
             display: none;
             align-items: flex-end;
             justify-content: center;
@@ -379,6 +519,8 @@
             border-radius: 24px 24px 16px 16px;
             padding: 16px;
             box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
         }
         .panel-header {
             display: flex;
@@ -388,7 +530,7 @@
         }
         .panel-close {
             border: none;
-            background: #fdf6f0;
+            background: var(--accent-soft);
             border-radius: 50%;
             width: 36px;
             height: 36px;
@@ -396,12 +538,51 @@
             color: var(--accent);
         }
         .panel-content p, .panel-content li {
-            color: #5c4d4c;
+            color: var(--text-secondary);
             line-height: 1.6;
         }
         .panel-list {
             margin: 0;
             padding-left: 18px;
+        }
+        .guide-section {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .guide-section summary {
+            padding: 12px 14px;
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--accent-soft);
+        }
+        .guide-section .panel-list {
+            padding: 10px 30px 12px;
+        }
+        .guide-section li + li {
+            margin-top: 8px;
+        }
+        .app-info {
+            padding-top: 12px;
+            margin-top: 14px;
+            border-top: 1px dashed var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .update-note-button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.95rem;
+            cursor: pointer;
         }
         .action-button {
             width: 100%;
@@ -409,7 +590,7 @@
             padding: 12px 14px;
             border: none;
             border-radius: 14px;
-            background: #8b5e3c;
+            background: var(--accent);
             color: #fff;
             font-size: 1rem;
             cursor: pointer;
@@ -425,12 +606,12 @@
             gap: 10px;
             margin-top: 14px;
             font-size: 0.95rem;
-            color: #5c4d4c;
+            color: var(--text-secondary);
         }
         .welcome-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(74, 62, 61, 0.28);
+            background: var(--overlay-bg);
             display: none;
             align-items: center;
             justify-content: center;
@@ -447,12 +628,12 @@
         }
         .welcome-card h3 {
             margin: 0 0 12px;
-            color: #8b5e3c;
+            color: var(--accent);
         }
         .welcome-card ul {
             margin: 0;
             padding-left: 20px;
-            color: #5c4d4c;
+            color: var(--text-secondary);
             line-height: 1.7;
         }
         .install-status {
@@ -501,7 +682,7 @@
             justify-content: space-between;
             align-items: center;
             font-weight: 600;
-            color: #6b4c35;
+            color: var(--accent);
         }
         .setting-group input[type="range"] {
             width: 100%;
@@ -553,11 +734,11 @@
             }
             .month-year-selectors {
                 width: 100%;
-                justify-content: space-between;
+                gap: 6px;
             }
-            .calendar-select {
-                min-width: 120px;
-                max-width: calc(50% - 8px);
+            .calendar-select, .today-btn {
+                font-size: 0.9rem;
+                padding: 8px 4px;
             }
             .container { padding: 8px; }
             .calendar-card, .details-card { padding: 12px; border-radius: 18px; }
@@ -603,6 +784,9 @@
                         <div class="calendar-select-wrap">
                             <select id="yearSelect" class="calendar-select"></select>
                         </div>
+                        <div class="calendar-select-wrap">
+                            <button type="button" id="todayBtn" class="today-btn">今天</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -632,6 +816,15 @@
                     <span class="detail-value" id="detailHoliday">-</span>
                 </div>
             </div>
+            <div class="memo-section">
+                <div class="details-title">📝 備忘</div>
+                <textarea id="memoInput" class="memo-textarea" placeholder="在此輸入這天的備忘..."></textarea>
+                <div class="memo-actions">
+                    <button type="button" id="saveMemoBtn" class="memo-btn memo-btn-save">儲存</button>
+                    <button type="button" id="clearMemoBtn" class="memo-btn memo-btn-clear">清除</button>
+                    <button type="button" id="addCalendarBtn" class="memo-btn memo-btn-calendar">新增至行事曆提醒</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -652,11 +845,14 @@
 
     <div class="welcome-overlay" id="welcomeOverlay">
         <div class="welcome-card">
-            <h3>📌 首次使用公告</h3>
-            <p class="description">歡迎使用，按設定可開啟說明書</p>
+            <h3>📌 更新公告 v1.2.0</h3>
+            <p class="description">本次更新重點如下：</p>
             <ul>
-                <li>1. 左右滑動可更改月份</li>
-                <li>2. 待更新...</li>
+                <li>1. 當日詳情可新增備忘；月曆有備忘的日期會顯示紫色圓點。</li>
+                <li>2. 「日曆備忘」可搜尋全部備忘，並採每頁 20 筆顯示；點選項目可跳至該日期。</li>
+                <li>3. 備忘可匯出為行事曆提醒檔，匯入手機內建行事曆後可設定提醒。</li>
+                <li>4. 加入離線快取：首次連網開啟新版後，無網路也能查看班表與備忘。</li>
+                <li>5. 農曆日期顯示已改為「六月十六」這類較易閱讀的格式。</li>
             </ul>
             <label class="checkbox-row">
                 <input type="checkbox" id="dontShowWelcome">
@@ -689,8 +885,8 @@
 
         const ShiftType = {
             MORNING: { label: "早班", cssClass: "shift-morning" },
-            EVENING: { label: "中班", cssClass: "shift-evening" },
-            NIGHT: { label: "晚班", cssClass: "shift-night" },
+            EVENING: { label: "小夜", cssClass: "shift-evening" },
+            NIGHT: { label: "大夜", cssClass: "shift-night" },
             SMALL_REST: { label: "小休", cssClass: "shift-small-rest" },
             BIG_REST: { label: "大休", cssClass: "shift-big-rest" }
         };
@@ -882,7 +1078,7 @@
             },
             getLunarDateString: function(date) {
                 const lunar = this.getLunarParts(date);
-                return `${this.numberToChineseMonth(lunar.month)}${this.getLunarDayString(lunar.day)}`;
+                return `${this.numberToChineseMonth(lunar.month)}月${this.getLunarDayString(lunar.day)}`;
             },
             numberToChineseMonth: function(month) {
                 const monthNames = {
@@ -949,11 +1145,14 @@
         let selectedDate = new Date();
         let pointerStartX = null;
         let showBadges = true;
+        let darkMode = false;
+        let memos = {};
 
         const factorySelect = document.getElementById('factorySelect');
         const teamSelect = document.getElementById('teamSelect');
         const monthSelect = document.getElementById('monthSelect');
         const yearSelect = document.getElementById('yearSelect');
+        const todayBtn = document.getElementById('todayBtn');
         const daysGrid = document.getElementById('daysGrid');
         const calendarCard = document.querySelector('.calendar-card');
         const navItems = document.querySelectorAll('.nav-item');
@@ -964,13 +1163,113 @@
         const welcomeOverlay = document.getElementById('welcomeOverlay');
         const closeWelcomeBtn = document.getElementById('closeWelcomeBtn');
         const dontShowWelcome = document.getElementById('dontShowWelcome');
+        const memoInput = document.getElementById('memoInput');
+        const saveMemoBtn = document.getElementById('saveMemoBtn');
+        const clearMemoBtn = document.getElementById('clearMemoBtn');
+        const addCalendarBtn = document.getElementById('addCalendarBtn');
         let fontScale = 1;
-        const appVersion = '1.0.0';
+        const appVersion = '1.2.0';
+        const appUpdatedAt = '2026/07/25';
+
+        function getDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function escapeIcsText(text) {
+            return text
+                .replace(/\\/g, '\\\\')
+                .replace(/;/g, '\\;')
+                .replace(/,/g, '\\,')
+                .replace(/\r?\n/g, '\\n');
+        }
+
+        function formatIcsDateTime(date) {
+            const pad = (value) => String(value).padStart(2, '0');
+            return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+        }
+
+        function addCalendarReminder() {
+            const memo = memoInput.value.trim();
+            if (!memo) {
+                alert('請先輸入並儲存當天的重要事項，再新增行事曆提醒。');
+                return;
+            }
+            setMemo(selectedDate, memo);
+            const start = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 9, 0, 0);
+            const end = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 9, 30, 0);
+            const createdAt = new Date();
+            const dateText = `${selectedDate.getFullYear()}/${selectedDate.getMonth() + 1}/${selectedDate.getDate()}`;
+            const calendarContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//CPC Shift App//Calendar Reminder//ZH',
+                'BEGIN:VEVENT',
+                `UID:cpc-shift-${getDateKey(selectedDate)}-${Date.now()}@local`,
+                `DTSTAMP:${formatIcsDateTime(createdAt)}Z`,
+                `DTSTART:${formatIcsDateTime(start)}`,
+                `DTEND:${formatIcsDateTime(end)}`,
+                `SUMMARY:${escapeIcsText(`班表重要提醒：${memo.slice(0, 60)}`)}`,
+                `DESCRIPTION:${escapeIcsText(`日期：${dateText}\n重要事項：${memo}`)}`,
+                'BEGIN:VALARM',
+                'TRIGGER:-PT1H',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:班表重要提醒',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+            const file = new Blob([calendarContent], { type: 'text/calendar;charset=utf-8' });
+            const downloadUrl = URL.createObjectURL(file);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = `班表提醒-${getDateKey(selectedDate)}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        }
+
+        function getMemo(date) {
+            return memos[getDateKey(date)] || '';
+        }
+
+        function setMemo(date, text) {
+            const key = getDateKey(date);
+            const trimmed = text.trim();
+            if (trimmed) {
+                memos[key] = trimmed;
+            } else {
+                delete memos[key];
+            }
+            localStorage.setItem('shiftAppMemos', JSON.stringify(memos));
+            renderCalendar();
+        }
+
+        function hasMemo(date) {
+            return Boolean(getMemo(date));
+        }
+
+        function syncMemoInput() {
+            if (memoInput) {
+                memoInput.value = getMemo(selectedDate);
+            }
+        }
 
         function savePreferences() {
             localStorage.setItem('shiftAppFontScale', fontScale.toString());
             localStorage.setItem('shiftAppTeam', teamSelect.value);
             localStorage.setItem('shiftAppFactory', factorySelect.value);
+            localStorage.setItem('shiftAppShowBadges', showBadges.toString());
+            localStorage.setItem('shiftAppDarkMode', darkMode.toString());
         }
 
         function loadPreferences() {
@@ -986,11 +1285,35 @@
             if (savedFactory && Object.prototype.hasOwnProperty.call(Factory, savedFactory)) {
                 factorySelect.value = savedFactory;
             }
+            const savedBadges = localStorage.getItem('shiftAppShowBadges');
+            if (savedBadges !== null) {
+                showBadges = savedBadges === 'true';
+            }
+            const savedDarkMode = localStorage.getItem('shiftAppDarkMode');
+            if (savedDarkMode !== null) {
+                darkMode = savedDarkMode === 'true';
+            }
+            try {
+                const savedMemos = localStorage.getItem('shiftAppMemos');
+                if (savedMemos) {
+                    memos = JSON.parse(savedMemos);
+                }
+            } catch (e) {
+                memos = {};
+            }
         }
 
         function applyFontScale() {
             document.documentElement.style.setProperty('--font-scale', fontScale.toString());
             document.documentElement.style.fontSize = `calc(16px * ${fontScale})`;
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.content = darkMode ? '#1c1816' : '#fdf6f0';
+            }
         }
 
         function shouldShowWelcome() {
@@ -1013,14 +1336,45 @@
             panelTitle.innerText = '📘 說明書';
             panelContent.innerHTML = `
                 <div class="panel-content">
-                    <p>使用說明：</p>
-                    <ul class="panel-list">
-                        <li>1. 左右滑動可更改月份</li>
-                        <li>2. Android Chrome：點選瀏覽器右上角選單，選擇「加入主畫面」</li>
-                        <li>3. iOS Safari：點選下方分享按鈕，選擇「加入主畫面」</li>
-                    </ul>
+                    <details class="guide-section" open>
+                        <summary>月曆與班表</summary>
+                        <ul class="panel-list">
+                        <li>可左右滑動月曆切換月份，或使用年月選單切換；點「今天」可立即回到今天所在月份。</li>
+                        <li>點選某一天後，下方「當日班表與詳情」會顯示日期、農曆、班別及節日資訊。農曆日期以「六月十六」這類格式顯示。</li>
+                        </ul>
+                    </details>
+                    <details class="guide-section">
+                        <summary>新增與管理備忘</summary>
+                        <ul class="panel-list">
+                        <li>在當日詳情下方的「備忘」輸入內容後按「儲存」；切換日期前也會自動儲存已修改的內容。</li>
+                        <li>有備忘的日期會在月曆上顯示紫色圓點。按「清除」可刪除目前日期的備忘。</li>
+                        <li>底部的「日曆備忘」只用來瀏覽：可搜尋日期或內容、每頁顯示 20 筆，並可點選任一項目跳至該日期。新增或修改內容請回到當日詳情操作。</li>
+                        </ul>
+                    </details>
+                    <details class="guide-section">
+                        <summary>行事曆提醒</summary>
+                        <ul class="panel-list">
+                        <li>先在當日備忘輸入重要事項，再按「新增至行事曆提醒」。系統會產生一個標準的 <code>.ics</code> 行事曆檔，內容包含備忘文字。</li>
+                        <li><code>.ics</code> 是 Google 日曆、Apple 行事曆、Outlook 等共同使用的行事曆交換檔，不是 App 或可執行檔，可安心由行事曆匯入。</li>
+                        <li>匯入後會建立當日上午 9:00 的 30 分鐘事件，並預設提前 1 小時提醒；可在行事曆內自行改時間或提醒方式。</li>
+                        <li>iPhone／iPad：在 Safari 下載或開啟檔案後，選擇加入「行事曆」。Android：開啟下載的檔案，選擇 Google 日曆或其他行事曆 App 匯入。</li>
+                        </ul>
+                    </details>
+                    <details class="guide-section">
+                        <summary>離線使用與安裝</summary>
+                        <ul class="panel-list">
+                        <li>新版第一次必須連網完整開啟一次，頁面會建立離線快取；之後沒有網路也可以查看班表及裝置內的備忘。</li>
+                        <li>備忘只儲存在目前裝置與瀏覽器。清除網站資料、換手機或換瀏覽器時不會自動同步，請自行備份重要內容。</li>
+                        <li>Android Chrome：開啟右上角選單後選擇「加入主畫面」。iOS Safari：按分享按鈕後選擇「加入主畫面」。</li>
+                        </ul>
+                    </details>
                 </div>
             `;
+        }
+
+        function showUpdateAnnouncement() {
+            dontShowWelcome.checked = localStorage.getItem('shiftAppWelcomeDismissed') === 'true';
+            welcomeOverlay.classList.add('open');
         }
 
 
@@ -1061,19 +1415,86 @@
             gotoMonth(currentDate.getFullYear(), currentDate.getMonth() + 1);
         }
 
+        function goToToday() {
+            const today = new Date();
+            selectedDate = new Date(today);
+            currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            renderCalendar();
+        }
+
+        function renderMemoPanel() {
+            const itemsPerPage = 20;
+            const sortedKeys = Object.keys(memos).sort().reverse();
+            let memoPage = 1;
+            const renderMemoList = (query = '') => {
+                const normalizedQuery = query.trim().toLowerCase();
+                const matchedKeys = sortedKeys.filter((key) => {
+                    const dateText = key.replace(/-/g, '/');
+                    return !normalizedQuery || dateText.includes(normalizedQuery) || memos[key].toLowerCase().includes(normalizedQuery);
+                });
+                if (matchedKeys.length === 0) {
+                    return `<p class="memo-empty">${sortedKeys.length === 0 ? '尚無備忘。' : '找不到符合的備忘。'}</p>`;
+                }
+                const totalPages = Math.ceil(matchedKeys.length / itemsPerPage);
+                memoPage = Math.min(memoPage, totalPages);
+                const pageKeys = matchedKeys.slice((memoPage - 1) * itemsPerPage, memoPage * itemsPerPage);
+                const listHtml = '<ul class="memo-list">' + pageKeys.map((key) => {
+                    const [y, m, d] = key.split('-');
+                    return `<li class="memo-list-item" data-memo-key="${key}">
+                        <div class="memo-list-date">${y}/${parseInt(m, 10)}/${parseInt(d, 10)}</div>
+                        <div class="memo-list-text">${escapeHtml(memos[key])}</div>
+                    </li>`;
+                }).join('') + '</ul>';
+                if (totalPages === 1) return listHtml;
+                return listHtml + `
+                    <div class="memo-pagination">
+                        <button type="button" class="memo-page-button" id="memoPreviousPage" ${memoPage === 1 ? 'disabled' : ''}>上一頁</button>
+                        <span>第 ${memoPage} / ${totalPages} 頁（共 ${matchedKeys.length} 筆）</span>
+                        <button type="button" class="memo-page-button" id="memoNextPage" ${memoPage === totalPages ? 'disabled' : ''}>下一頁</button>
+                    </div>`;
+            };
+            panelTitle.innerText = '📝 日曆備忘';
+            panelContent.innerHTML = `
+                <div class="panel-content">
+                    <p>所有備忘</p>
+                    <input id="memoSearchInput" class="memo-search" type="search" placeholder="搜尋日期或備忘內容" aria-label="搜尋備忘">
+                    <div id="memoListContainer">${renderMemoList()}</div>
+                </div>
+            `;
+            const searchInput = document.getElementById('memoSearchInput');
+            const listContainer = document.getElementById('memoListContainer');
+            const bindMemoListEvents = () => {
+                listContainer.querySelectorAll('.memo-list-item').forEach((item) => {
+                    item.addEventListener('click', () => {
+                    const [y, m, d] = item.dataset.memoKey.split('-').map(Number);
+                    selectedDate = new Date(y, m - 1, d);
+                    currentDate = new Date(y, m - 1, 1);
+                    renderCalendar();
+                    overlay.classList.remove('open');
+                });
+                });
+                document.getElementById('memoPreviousPage')?.addEventListener('click', () => {
+                    memoPage -= 1;
+                    listContainer.innerHTML = renderMemoList(searchInput.value);
+                    bindMemoListEvents();
+                });
+                document.getElementById('memoNextPage')?.addEventListener('click', () => {
+                    memoPage += 1;
+                    listContainer.innerHTML = renderMemoList(searchInput.value);
+                    bindMemoListEvents();
+                });
+            };
+            searchInput.addEventListener('input', () => {
+                memoPage = 1;
+                listContainer.innerHTML = renderMemoList(searchInput.value);
+                bindMemoListEvents();
+            });
+            bindMemoListEvents();
+        }
+
         function openPanel(type) {
             if (type === 'memo') {
-                panelTitle.innerText = '📝 日曆備忘';
-                panelContent.innerHTML = `
-                    <div class="panel-content">
-                        <p>這裡可以放你自己的備忘提醒，例如：</p>
-                        <ul class="panel-list">
-                            <li>下次休假前把班表拍一張</li>
-                            <li>發薪日、津貼日先記筆記</li>
-                            <li>特別節日先排好準備</li>
-                        </ul>
-                    </div>
-                `;
+                renderMemoPanel();
             } else if (type === 'settings') {
                 panelTitle.innerText = '⚙️ 設定';
                 panelContent.innerHTML = `
@@ -1087,12 +1508,18 @@
                         <input id="showBadgeToggle" type="checkbox" ${showBadges ? 'checked' : ''}>
                     </div>
                     <div class="setting-group">
+                        <label for="darkModeToggle">夜間模式</label>
+                        <input id="darkModeToggle" type="checkbox" ${darkMode ? 'checked' : ''}>
+                    </div>
+                    <div class="setting-group">
                         <div class="button-group">
                             <button class="action-button" id="showGuideBtn">說明書</button>
                         </div>
                     </div>
-                    <div class="setting-group">
-                        <p>這裡之後可以再接上更多自訂選項，例如主題色、節日顯示、是否開啟夜間模式。</p>
+                    <div class="app-info">
+                        <div>目前版本：v${appVersion}</div>
+                        <div>更新日期：${appUpdatedAt}</div>
+                        <button type="button" class="update-note-button" id="showUpdateBtn">查看本次更新公告</button>
                     </div>
                 `;
                 const fontSizeRange = document.getElementById('fontSizeRange');
@@ -1109,9 +1536,17 @@
                 const badgeToggle = document.getElementById('showBadgeToggle');
                 badgeToggle.addEventListener('change', (event) => {
                     showBadges = event.target.checked;
+                    savePreferences();
                     renderCalendar();
                 });
+                const darkModeToggle = document.getElementById('darkModeToggle');
+                darkModeToggle.addEventListener('change', (event) => {
+                    darkMode = event.target.checked;
+                    applyTheme();
+                    savePreferences();
+                });
                 document.getElementById('showGuideBtn')?.addEventListener('click', showGuide);
+                document.getElementById('showUpdateBtn')?.addEventListener('click', showUpdateAnnouncement);
             }
             overlay.classList.add('open');
         }
@@ -1199,8 +1634,16 @@
                     cell.appendChild(badgeGroup);
                 }
 
+                if (hasMemo(renderDate)) {
+                    const memoDot = document.createElement('div');
+                    memoDot.className = 'memo-dot';
+                    memoDot.title = '有備忘';
+                    cell.appendChild(memoDot);
+                }
+
                 cell.addEventListener('click', () => {
                     selectedDate = renderDate;
+                    syncMemoInput();
                     renderCalendar();
                 });
 
@@ -1232,7 +1675,28 @@
                 holidayText += ` <span class="payday-badge">💸 夜班津貼日</span>`;
             }
             document.getElementById('detailHoliday').innerHTML = holidayText || '無特殊節日';
+            syncMemoInput();
         }
+
+        saveMemoBtn.addEventListener('click', () => {
+            setMemo(selectedDate, memoInput.value);
+        });
+
+        clearMemoBtn.addEventListener('click', () => {
+            memoInput.value = '';
+            setMemo(selectedDate, '');
+        });
+
+        addCalendarBtn.addEventListener('click', addCalendarReminder);
+
+        memoInput.addEventListener('blur', () => {
+            const current = getMemo(selectedDate);
+            if (memoInput.value.trim() !== current) {
+                setMemo(selectedDate, memoInput.value);
+            }
+        });
+
+        todayBtn.addEventListener('click', goToToday);
 
         monthSelect.addEventListener('change', () => {
             gotoMonth(currentDate.getFullYear(), parseInt(monthSelect.value, 10));
@@ -1298,12 +1762,19 @@
         });
 
         applyFontScale();
+        applyTheme();
 
         window.addEventListener('load', () => {
             populateMonthYearSelectors();
+            syncMemoInput();
             renderCalendar();
             if (shouldShowWelcome()) {
                 welcomeOverlay.classList.add('open');
+            }
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch((error) => {
+                    console.warn('離線快取註冊失敗：', error);
+                });
             }
         });
     </script>
