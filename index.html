@@ -413,12 +413,6 @@
             text-decoration: underline;
             cursor: pointer;
         }
-        .feedback-intro {
-            margin: 0 0 14px;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-        .cusdis-wrap { min-height: 220px; }
         .memo-list {
             list-style: none;
             margin: 0;
@@ -867,9 +861,9 @@
     </div>
 
     <div class="bottom-nav">
-        <div class="nav-item" data-nav="feedback">
-            <span class="nav-icon">💬</span>
-            <span>留言板</span>
+        <div class="nav-item" data-nav="rules">
+            <span class="nav-icon">📄</span>
+            <span>假日規定</span>
         </div>
         <div class="nav-item" data-nav="memo">
             <span class="nav-icon">📝</span>
@@ -883,16 +877,11 @@
 
     <div class="welcome-overlay" id="welcomeOverlay">
         <div class="welcome-card">
-            <h3>📌 更新公告 v1.3.0</h3>
+            <h3>📌 更新公告 v1.3.1</h3>
             <p class="description">本次更新重點如下：</p>
             <ul>
-                <li>1. 當日詳情可新增備忘；月曆有備忘的日期會顯示紫色圓點。</li>
-                <li>2. 「日曆備忘」可搜尋全部備忘，並採每頁 20 筆顯示；點選項目可跳至該日期。</li>
-                <li>3. 備忘可匯出為行事曆提醒檔，匯入手機內建行事曆後可設定提醒。</li>
-                <li>4. 加入離線快取：首次連網開啟新版後，無網路也能查看班表與備忘。</li>
-                <li>5. 農曆日期顯示已改為「六月十六」這類較易閱讀的格式。</li>
-                <li>6. 新增 116 年各班差額工時報支日，以「差」標記顯示，可在設定中開關。</li>
-                <li>7. 設定新增「116 年放假日及加班規定一覽表」，可隨時開啟查看並支援離線快取。</li>
+                <li>1. 新增 116 年各班差額工時報支日，以「差」標記顯示，可在設定中開關。</li>
+                <li>2. 新增「116 年放假日及加班規定一覽表」，可隨時開啟查看並支援離線快取。</li>
             </ul>
             <label class="checkbox-row">
                 <input type="checkbox" id="dontShowWelcome">
@@ -1221,7 +1210,7 @@
         const addCalendarBtn = document.getElementById('addCalendarBtn');
         const calendarExportStatus = document.getElementById('calendarExportStatus');
         let fontScale = 1;
-        const appVersion = '1.3.0';
+        const appVersion = '1.3.1';
         const appUpdatedAt = '2026/12/18';
 
         function getDateKey(date) {
@@ -1437,7 +1426,7 @@
                         <summary>月曆與班表</summary>
                         <ul class="panel-list">
                         <li>可左右滑動月曆切換月份，或使用年月選單切換；點「今天」可立即回到今天所在月份。</li>
-                        <li>點選某一天後，下方「當日班表與詳情」會顯示日期、農曆、班別及節日資訊。農曆日期以「六月十六」這類格式顯示。</li>
+                        <li>點選某一天後，下方「當日班表與詳情」會顯示日期、班別及節日資訊。</li>
                         </ul>
                     </details>
                     <details class="guide-section">
@@ -1589,36 +1578,16 @@
             bindMemoListEvents();
         }
 
-        function renderFeedbackPanel() {
-            panelTitle.innerText = '💬 留言板';
-            panelContent.innerHTML = `
-                <div class="panel-content">
-                    <p class="feedback-intro">歡迎留下使用心得、問題或想改進的功能。留言送出後需經過審核才會公開。</p>
-                    <div class="cusdis-wrap">
-                        <div id="cusdis_thread"
-                            data-host="https://cusdis.com"
-                            data-app-id="d91e9893-e532-4c83-be50-8060edc9ed76"
-                            data-page-id="cpc-shift-app-feedback"
-                            data-page-url="${window.location.origin}${window.location.pathname}"
-                            data-page-title="中油班表留言板"
-                            data-lang="zh-tw"></div>
-                    </div>
-                </div>
-            `;
-            document.getElementById('cusdisScript')?.remove();
-            const script = document.createElement('script');
-            script.id = 'cusdisScript';
-            script.src = 'https://cusdis.com/js/cusdis.es.js';
-            script.async = true;
-            script.defer = true;
-            document.body.appendChild(script);
+        function openRulesDocument() {
+            window.open('./documents/116-holidays-overtime-rules.pdf', '_blank', 'noopener');
         }
 
         function openPanel(type) {
             if (type === 'memo') {
                 renderMemoPanel();
-            } else if (type === 'feedback') {
-                renderFeedbackPanel();
+            } else if (type === 'rules') {
+                openRulesDocument();
+                return;
             } else if (type === 'settings') {
                 panelTitle.innerText = '⚙️ 設定';
                 panelContent.innerHTML = `
@@ -1642,11 +1611,6 @@
                     <div class="setting-group">
                         <div class="button-group">
                             <button class="action-button" id="showGuideBtn">說明書</button>
-                        </div>
-                    </div>
-                    <div class="setting-group">
-                        <div class="button-group">
-                            <button class="action-button" id="openRulesBtn">116 年放假日及加班規定一覽表</button>
                         </div>
                     </div>
                     <div class="app-info">
@@ -1685,9 +1649,6 @@
                     savePreferences();
                 });
                 document.getElementById('showGuideBtn')?.addEventListener('click', showGuide);
-                document.getElementById('openRulesBtn')?.addEventListener('click', () => {
-                    window.open('./documents/116-holidays-overtime-rules.pdf', '_blank', 'noopener');
-                });
                 document.getElementById('showUpdateBtn')?.addEventListener('click', showUpdateAnnouncement);
             }
             overlay.classList.add('open');
@@ -1924,7 +1885,8 @@
             if (shouldShowWelcome()) {
                 welcomeOverlay.classList.add('open');
             }
-            if ('serviceWorker' in navigator) {
+            const isLocalPreview = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+            if ('serviceWorker' in navigator && !isLocalPreview) {
                 navigator.serviceWorker.register('./sw.js').catch((error) => {
                     console.warn('離線快取註冊失敗：', error);
                 });
