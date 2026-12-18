@@ -297,11 +297,14 @@
             right: 6px;
             display: flex;
             gap: 4px;
+            flex-wrap: wrap;
+            width: 52px;
             align-items: center;
             justify-content: flex-end;
             z-index: 2;
         }
-        .pay-mark, .allow-mark {
+        .pay-mark, .allow-mark, .difference-mark {
+            width: 24px;
             min-width: 24px;
             height: 24px;
             display:flex;
@@ -312,10 +315,11 @@
             color:#fff;
             font-size:0.75rem;
             box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-            padding: 0 6px;
+            padding: 0;
         }
         .pay-mark { background: linear-gradient(180deg,#4b97ff,#2c6fe0); }
         .allow-mark { background: linear-gradient(180deg,#ffb96b,#ee8f1d); }
+        .difference-mark { background: linear-gradient(180deg,#a271d6,#7d4db4); }
         .memo-dot {
             width: 7px;
             height: 7px;
@@ -382,6 +386,39 @@
             background: #e8f3ff;
             color: #276a9f;
         }
+        .calendar-export-status {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #eef7ff;
+            color: #205f91;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+        .calendar-export-status.is-visible { display: block; }
+        .calendar-export-status a {
+            display: inline-block;
+            margin-top: 5px;
+            color: #165b91;
+            font-weight: 700;
+        }
+        .calendar-export-status button {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #165b91;
+            font: inherit;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+        .feedback-intro {
+            margin: 0 0 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .cusdis-wrap { min-height: 220px; }
         .memo-list {
             list-style: none;
             margin: 0;
@@ -824,14 +861,15 @@
                     <button type="button" id="clearMemoBtn" class="memo-btn memo-btn-clear">清除</button>
                     <button type="button" id="addCalendarBtn" class="memo-btn memo-btn-calendar">新增至行事曆提醒</button>
                 </div>
+                <div id="calendarExportStatus" class="calendar-export-status" role="status" aria-live="polite"></div>
             </div>
         </div>
     </div>
 
     <div class="bottom-nav">
-        <div class="nav-item active" data-nav="calendar">
-            <span class="nav-icon">📅</span>
-            <span>班表月曆</span>
+        <div class="nav-item" data-nav="feedback">
+            <span class="nav-icon">💬</span>
+            <span>留言板</span>
         </div>
         <div class="nav-item" data-nav="memo">
             <span class="nav-icon">📝</span>
@@ -845,7 +883,7 @@
 
     <div class="welcome-overlay" id="welcomeOverlay">
         <div class="welcome-card">
-            <h3>📌 更新公告 v1.2.0</h3>
+            <h3>📌 更新公告 v1.3.0</h3>
             <p class="description">本次更新重點如下：</p>
             <ul>
                 <li>1. 當日詳情可新增備忘；月曆有備忘的日期會顯示紫色圓點。</li>
@@ -853,6 +891,8 @@
                 <li>3. 備忘可匯出為行事曆提醒檔，匯入手機內建行事曆後可設定提醒。</li>
                 <li>4. 加入離線快取：首次連網開啟新版後，無網路也能查看班表與備忘。</li>
                 <li>5. 農曆日期顯示已改為「六月十六」這類較易閱讀的格式。</li>
+                <li>6. 新增 116 年各班差額工時報支日，以「差」標記顯示，可在設定中開關。</li>
+                <li>7. 設定新增「116 年放假日及加班規定一覽表」，可隨時開啟查看並支援離線快取。</li>
             </ul>
             <label class="checkbox-row">
                 <input type="checkbox" id="dontShowWelcome">
@@ -882,6 +922,17 @@
         };
 
         const Team = { A: "A", B: "B", C: "C", D: "D" };
+
+        const DifferenceHoursSchedule = {
+            A: ['2027-01-16', '2027-02-06', '2027-03-13', '2027-04-03', '2027-05-08', '2027-05-29', '2027-07-03', '2027-07-24', '2027-08-28', '2027-09-18', '2027-10-23', '2027-11-13', '2027-12-18'],
+            B: ['2026-12-26', '2027-01-30', '2027-02-20', '2027-03-27', '2027-04-17', '2027-05-22', '2027-06-12', '2027-07-17', '2027-08-07', '2027-09-11', '2027-10-02', '2027-11-06', '2027-11-27'],
+            C: ['2027-01-09', '2027-02-13', '2027-03-06', '2027-04-10', '2027-05-01', '2027-06-05', '2027-06-26', '2027-07-31', '2027-08-21', '2027-09-25', '2027-10-16', '2027-11-20', '2027-12-11'],
+            D: ['2027-01-02', '2027-01-23', '2027-02-27', '2027-03-20', '2027-04-24', '2027-05-15', '2027-06-19', '2027-07-10', '2027-08-14', '2027-09-04', '2027-10-09', '2027-10-30', '2027-12-04', '2027-12-25']
+        };
+
+        function isDifferenceHoursDay(date, team) {
+            return (DifferenceHoursSchedule[team] || []).includes(getDateKey(date));
+        }
 
         const ShiftType = {
             MORNING: { label: "早班", cssClass: "shift-morning" },
@@ -1145,6 +1196,7 @@
         let selectedDate = new Date();
         let pointerStartX = null;
         let showBadges = true;
+        let showDifferenceHours = true;
         let darkMode = false;
         let memos = {};
 
@@ -1167,9 +1219,10 @@
         const saveMemoBtn = document.getElementById('saveMemoBtn');
         const clearMemoBtn = document.getElementById('clearMemoBtn');
         const addCalendarBtn = document.getElementById('addCalendarBtn');
+        const calendarExportStatus = document.getElementById('calendarExportStatus');
         let fontScale = 1;
-        const appVersion = '1.2.0';
-        const appUpdatedAt = '2026/07/25';
+        const appVersion = '1.3.0';
+        const appUpdatedAt = '2026/12/18';
 
         function getDateKey(date) {
             const y = date.getFullYear();
@@ -1197,17 +1250,37 @@
             return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}T${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
         }
 
-        function addCalendarReminder() {
+        function getGoogleCalendarUrl(start, end, title, description) {
+            const params = new URLSearchParams({
+                action: 'TEMPLATE',
+                text: title,
+                dates: `${formatIcsDateTime(start)}/${formatIcsDateTime(end)}`,
+                details: description,
+                ctz: 'Asia/Taipei'
+            });
+            return `https://calendar.google.com/calendar/render?${params.toString()}`;
+        }
+
+        function showCalendarExportStatus(message) {
+            calendarExportStatus.innerHTML = message;
+            calendarExportStatus.classList.add('is-visible');
+        }
+
+        function createCalendarReminder() {
             const memo = memoInput.value.trim();
             if (!memo) {
                 alert('請先輸入並儲存當天的重要事項，再新增行事曆提醒。');
-                return;
+                return null;
             }
             setMemo(selectedDate, memo);
             const start = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 9, 0, 0);
             const end = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 9, 30, 0);
+            return { memo, start, end, dateText: `${selectedDate.getFullYear()}/${selectedDate.getMonth() + 1}/${selectedDate.getDate()}` };
+        }
+
+        function downloadCalendarReminder(reminder) {
+            const { memo, start, end, dateText } = reminder;
             const createdAt = new Date();
-            const dateText = `${selectedDate.getFullYear()}/${selectedDate.getMonth() + 1}/${selectedDate.getDate()}`;
             const calendarContent = [
                 'BEGIN:VCALENDAR',
                 'VERSION:2.0',
@@ -1236,6 +1309,25 @@
             link.click();
             link.remove();
             setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+            showCalendarExportStatus('行事曆提醒檔已下載。請依系統提示開啟或匯入檔案。');
+        }
+
+        function addCalendarReminder() {
+            const reminder = createCalendarReminder();
+            if (!reminder) return;
+            if (!/Android/i.test(navigator.userAgent)) {
+                downloadCalendarReminder(reminder);
+                return;
+            }
+            const googleCalendarUrl = getGoogleCalendarUrl(
+                reminder.start,
+                reminder.end,
+                `班表重要提醒：${reminder.memo.slice(0, 60)}`,
+                `日期：${reminder.dateText}\n重要事項：${reminder.memo}`
+            );
+            window.open(googleCalendarUrl, '_blank', 'noopener');
+            showCalendarExportStatus('已開啟 Google 日曆。若未能開啟或想匯入其他行事曆 App，可改用 <button type="button" id="downloadIcsBtn">下載 .ics 提醒檔</button>。');
+            document.getElementById('downloadIcsBtn')?.addEventListener('click', () => downloadCalendarReminder(reminder));
         }
 
         function getMemo(date) {
@@ -1269,6 +1361,7 @@
             localStorage.setItem('shiftAppTeam', teamSelect.value);
             localStorage.setItem('shiftAppFactory', factorySelect.value);
             localStorage.setItem('shiftAppShowBadges', showBadges.toString());
+            localStorage.setItem('shiftAppShowDifferenceHours', showDifferenceHours.toString());
             localStorage.setItem('shiftAppDarkMode', darkMode.toString());
         }
 
@@ -1288,6 +1381,10 @@
             const savedBadges = localStorage.getItem('shiftAppShowBadges');
             if (savedBadges !== null) {
                 showBadges = savedBadges === 'true';
+            }
+            const savedDifferenceHours = localStorage.getItem('shiftAppShowDifferenceHours');
+            if (savedDifferenceHours !== null) {
+                showDifferenceHours = savedDifferenceHours === 'true';
             }
             const savedDarkMode = localStorage.getItem('shiftAppDarkMode');
             if (savedDarkMode !== null) {
@@ -1354,10 +1451,10 @@
                     <details class="guide-section">
                         <summary>行事曆提醒</summary>
                         <ul class="panel-list">
-                        <li>先在當日備忘輸入重要事項，再按「新增至行事曆提醒」。系統會產生一個標準的 <code>.ics</code> 行事曆檔，內容包含備忘文字。</li>
+                        <li>先在當日備忘輸入重要事項，再按「新增至行事曆提醒」。Android 會直接開啟 Google 日曆建立事件；iPhone／iPad 會產生可匯入的 <code>.ics</code> 檔。</li>
                         <li><code>.ics</code> 是 Google 日曆、Apple 行事曆、Outlook 等共同使用的行事曆交換檔，不是 App 或可執行檔，可安心由行事曆匯入。</li>
                         <li>匯入後會建立當日上午 9:00 的 30 分鐘事件，並預設提前 1 小時提醒；可在行事曆內自行改時間或提醒方式。</li>
-                        <li>iPhone／iPad：在 Safari 下載或開啟檔案後，選擇加入「行事曆」。Android：開啟下載的檔案，選擇 Google 日曆或其他行事曆 App 匯入。</li>
+                        <li>Android 若無法開啟 Google 日曆，畫面會提供「下載 .ics 提醒檔」作為備用方式；可在下載項目開啟後選擇行事曆 App 匯入。</li>
                         </ul>
                     </details>
                     <details class="guide-section">
@@ -1492,9 +1589,36 @@
             bindMemoListEvents();
         }
 
+        function renderFeedbackPanel() {
+            panelTitle.innerText = '💬 留言板';
+            panelContent.innerHTML = `
+                <div class="panel-content">
+                    <p class="feedback-intro">歡迎留下使用心得、問題或想改進的功能。留言送出後需經過審核才會公開。</p>
+                    <div class="cusdis-wrap">
+                        <div id="cusdis_thread"
+                            data-host="https://cusdis.com"
+                            data-app-id="d91e9893-e532-4c83-be50-8060edc9ed76"
+                            data-page-id="cpc-shift-app-feedback"
+                            data-page-url="${window.location.origin}${window.location.pathname}"
+                            data-page-title="中油班表留言板"
+                            data-lang="zh-tw"></div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('cusdisScript')?.remove();
+            const script = document.createElement('script');
+            script.id = 'cusdisScript';
+            script.src = 'https://cusdis.com/js/cusdis.es.js';
+            script.async = true;
+            script.defer = true;
+            document.body.appendChild(script);
+        }
+
         function openPanel(type) {
             if (type === 'memo') {
                 renderMemoPanel();
+            } else if (type === 'feedback') {
+                renderFeedbackPanel();
             } else if (type === 'settings') {
                 panelTitle.innerText = '⚙️ 設定';
                 panelContent.innerHTML = `
@@ -1508,12 +1632,21 @@
                         <input id="showBadgeToggle" type="checkbox" ${showBadges ? 'checked' : ''}>
                     </div>
                     <div class="setting-group">
+                        <label for="showDifferenceHoursToggle">顯示差額工時報支日</label>
+                        <input id="showDifferenceHoursToggle" type="checkbox" ${showDifferenceHours ? 'checked' : ''}>
+                    </div>
+                    <div class="setting-group">
                         <label for="darkModeToggle">夜間模式</label>
                         <input id="darkModeToggle" type="checkbox" ${darkMode ? 'checked' : ''}>
                     </div>
                     <div class="setting-group">
                         <div class="button-group">
                             <button class="action-button" id="showGuideBtn">說明書</button>
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <div class="button-group">
+                            <button class="action-button" id="openRulesBtn">116 年放假日及加班規定一覽表</button>
                         </div>
                     </div>
                     <div class="app-info">
@@ -1539,6 +1672,12 @@
                     savePreferences();
                     renderCalendar();
                 });
+                const differenceHoursToggle = document.getElementById('showDifferenceHoursToggle');
+                differenceHoursToggle.addEventListener('change', (event) => {
+                    showDifferenceHours = event.target.checked;
+                    savePreferences();
+                    renderCalendar();
+                });
                 const darkModeToggle = document.getElementById('darkModeToggle');
                 darkModeToggle.addEventListener('change', (event) => {
                     darkMode = event.target.checked;
@@ -1546,6 +1685,9 @@
                     savePreferences();
                 });
                 document.getElementById('showGuideBtn')?.addEventListener('click', showGuide);
+                document.getElementById('openRulesBtn')?.addEventListener('click', () => {
+                    window.open('./documents/116-holidays-overtime-rules.pdf', '_blank', 'noopener');
+                });
                 document.getElementById('showUpdateBtn')?.addEventListener('click', showUpdateAnnouncement);
             }
             overlay.classList.add('open');
@@ -1616,21 +1758,29 @@
                 const badgeGroup = document.createElement('div');
                 badgeGroup.className = 'badge-group';
                 let hasBadge = false;
-                if (HolidayUtils.isPayDay(renderDate)) {
+                if (showBadges && HolidayUtils.isPayDay(renderDate)) {
                     const payBadge = document.createElement('div');
                     payBadge.className = 'pay-mark';
                     payBadge.innerText = '薪';
                     badgeGroup.appendChild(payBadge);
                     hasBadge = true;
                 }
-                if (HolidayUtils.isAllowanceDay(renderDate)) {
+                if (showBadges && HolidayUtils.isAllowanceDay(renderDate)) {
                     const allowBadge = document.createElement('div');
                     allowBadge.className = 'allow-mark';
                     allowBadge.innerText = '津';
                     badgeGroup.appendChild(allowBadge);
                     hasBadge = true;
                 }
-                if (hasBadge && showBadges) {
+                if (showDifferenceHours && isDifferenceHoursDay(renderDate, activeTeam)) {
+                    const differenceBadge = document.createElement('div');
+                    differenceBadge.className = 'difference-mark';
+                    differenceBadge.innerText = '差';
+                    differenceBadge.title = '差額工時報支日';
+                    badgeGroup.appendChild(differenceBadge);
+                    hasBadge = true;
+                }
+                if (hasBadge) {
                     cell.appendChild(badgeGroup);
                 }
 
@@ -1673,6 +1823,9 @@
             }
             if (HolidayUtils.isAllowanceDay(date)) {
                 holidayText += ` <span class="payday-badge">💸 夜班津貼日</span>`;
+            }
+            if (isDifferenceHoursDay(date, teamSelect.value)) {
+                holidayText += ` <span class="payday-badge">🟣 差額工時報支日</span>`;
             }
             document.getElementById('detailHoliday').innerHTML = holidayText || '無特殊節日';
             syncMemoInput();

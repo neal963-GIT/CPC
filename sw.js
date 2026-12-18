@@ -1,11 +1,12 @@
-const CACHE_NAME = 'cpc-shift-app-v1';
+const CACHE_NAME = 'cpc-shift-app-v3';
 const APP_SHELL = [
     './',
     './index.html',
     './manifest.json',
     './LOGO.png',
     './apple-touch-icon.png',
-    './404.html'
+    './404.html',
+    './documents/116-holidays-overtime-rules.pdf'
 ];
 
 self.addEventListener('install', (event) => {
